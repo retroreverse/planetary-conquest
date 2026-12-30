@@ -1,0 +1,6 @@
+; W&WPC.DLL (TLINK takes the module name from the file name: it does not accept the "&" here)
+LIBRARY
+PROTMODE
+DESCRIPTION 'W&WPC.DLL'
+EXPORTS
+     _INIT__PLANET
