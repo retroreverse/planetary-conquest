@@ -1,0 +1,3 @@
+LIBRARY
+EXPORTS
+    _init__planet @1

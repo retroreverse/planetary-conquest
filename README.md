@@ -10,11 +10,11 @@ Unified MajorBBS / Worldgroup source repository (DOS + NT + support utilities).
 | **DLL / Binary ID(s)** | `W&WPC.DLL` |
 | **Version(s)** | 1.11 (2 DOS editions) |
 | **DOS Platform** | Yes (BC++ 3.1 NE16) |
-| **NT Platform** | No |
-| **DOS Byte-Exact** | Whole-DLL Exact (both editions) |
-| **NT Byte-Exact** | N/A |
+| **NT Platform** | Yes (BC++ 5.0 PE32 port) |
+| **DOS Byte-Exact** | Tier 1 — Whole-DLL Exact (both editions) |
+| **NT Byte-Exact** | N/A (new Worldgroup 3.x NT port) |
 | **Humanization** | Full (terse comments) |
-| **Source Unification** | Single-platform clean repository |
+| **Source Unification** | Unified DOS + NT single-source tree (`#ifdef GCWINNT`) |
 | **Support Utilities** | None |
 
 ## Build & Verification
@@ -26,7 +26,9 @@ python3 build.py --target nt     # NT only  (or BUILD_TARGET=nt)
 python3 build.py --target utils  # support utilities only
 ```
 
-Original per-target handoff and recovery notes are preserved in `dos/`, `nt/`, `utils/`, or `docs/`.
+For the NT target (`nt/build.py`), configure toolchain paths via `RETRO_WORKSPACE` (or `BC5`, `WG3_INC`, `WG3_LIB` environment variables). Native Windows builds can use `nt\BUILD.BAT` with Borland C++ 5.0 (`BC5` and `WGDEV`).
+
+See [RELEASE_NOTES.md](RELEASE_NOTES.md) for the Worldgroup 3.x NT port changelog and drop-in release asset manifest. Original per-target handoff and recovery notes are preserved in `HANDOFF.md`.
 
 ## Known Original Bugs & DOS/NT Notes
 

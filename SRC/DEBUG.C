@@ -1,5 +1,25 @@
 #include "pc.h"
 #include <stdarg.h>
+#ifdef GCWINNT
+static long dbgrate=16L;
+
+void dbgprintf(char *format,...) { (void)format; }
+void initdebug(char *title,void (*usrrou)()) { (void)title; (void)usrrou; }
+long getrate(void) { return(dbgrate); }
+void setrate(long rate) { if (rate > 0L) dbgrate=rate; }
+void dbgcycle(void) {}
+void dbgstart(void) {}
+unsigned int dbgkey(unsigned int key) { return(key); }
+void dbgfinish(void) {}
+void dbgshowrate(void) {}
+void dbgtext(void) {}
+void dbgupdate(void) {}
+void copywindow(char *from,int fromx,int fromy,int width,int height,char *to,int tox,int toy)
+{
+     (void)from; (void)fromx; (void)fromy; (void)width;
+     (void)height; (void)to; (void)tox; (void)toy;
+}
+#else
 #include <phapi.h>
 
 struct statsc dbgscreen={
@@ -221,3 +241,4 @@ void copywindow(char *from,int fromx,int fromy,int width,int height,char *to,int
           movmem(from+(fromy+i)*160+fromx*2,to+(toy+i)*160+tox*2,width*2);
      }
 }
+#endif

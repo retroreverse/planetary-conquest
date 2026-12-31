@@ -14,10 +14,17 @@ struct module pcmodule={
 };
 
 char demomode=0;
+#ifdef GCWINNT
+DFAFILE *plrbtv=NULL;
+DFAFILE *shpbtv=NULL;
+DFAFILE *newsbtv=NULL;
+HMCVFILE pcmsg=NULL;
+#else
 struct btvblk *plrbtv=NULL;
 struct btvblk *shpbtv=NULL;
 struct btvblk *newsbtv=NULL;
 FILE *pcmsg=NULL;
+#endif
 char *pcprod="Planet1";
 char *pcvers="1.11";
 int nindustry;

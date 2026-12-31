@@ -62,7 +62,7 @@ void newship()
 }
 
 /* the place of the player's solar system on the galaxy map */
-void findship(int *x,int *y)
+void findship(PCINT *x,PCINT *y)
 {
      int i;
      int j;

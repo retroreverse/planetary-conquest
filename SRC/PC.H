@@ -1,11 +1,22 @@
 #include "gcomm.h"
 #include "majorbbs.h"
 #include "ain.h"
+#ifndef GCWINNT
 #include "statscns.h"
 #include "bbsutils.h"
+#endif
 #include <fcntl.h>
 #include <sys/stat.h>
 #include "w&wpc.h"
+
+#ifdef GCWINNT
+#define PCINT short
+#define copyfile pc_copyfile
+#define gettext pc_gettext
+#define color pc_color
+#else
+#define PCINT int
+#endif
 
 #ifdef WG
 #define MAXPLAYERS 100
@@ -121,12 +132,15 @@
 
 /* The five goods are always in this order: Plasmanite, Stargorian ore, Farble fruit, Celarian cabbage,
    Hydrodylimic gas.  A list of eight goes on with workers, cargo holds and fuel. */
+#ifdef GCWINNT
+#pragma option -a1
+#endif
 struct planet {
      char name[17];
-     int x;
-     int y;
-     int kind;
-     int shipno;
+     PCINT x;
+     PCINT y;
+     PCINT kind;
+     PCINT shipno;
      long ownerid;
      char owner[20];
      char userid[30];
@@ -137,20 +151,20 @@ struct planet {
      long morale;
      long men;
      long soldiers;
-     int sat;
-     int damage;
-     int growday;
+     PCINT sat;
+     PCINT damage;
+     PCINT growday;
      long defense;
      long attacks;
      long taken;
 };
 
 struct sector {
-     int id;
-     int sun;
-     int x;
-     int y;
-     int nplanets;
+     PCINT id;
+     PCINT sun;
+     PCINT x;
+     PCINT y;
+     PCINT nplanets;
      struct planet *planets[9];
 };
 
@@ -162,69 +176,69 @@ struct invasion {
      long troops;
      long playerid;
      char spare[8];
-     int shipno;
-     int sector;
-     int planet;
+     PCINT shipno;
+     PCINT sector;
+     PCINT planet;
      char over;
 };
 
 struct starport {
      long qty[8];
      long max[6];
-     int price[6];
+     PCINT price[6];
      long holdprice;
-     int fuelprice;
-     int spare[3];
+     PCINT fuelprice;
+     PCINT spare[3];
      long gear[6];
-     int visits;
-     int sales;
-     int buys;
+     PCINT visits;
+     PCINT sales;
+     PCINT buys;
 };
 
 struct hold {
-     int type;
-     int qty;
+     PCINT type;
+     PCINT qty;
 };
 
 struct ship {
-     int recno;
-     int shipno;
-     int active;
+     PCINT recno;
+     PCINT shipno;
+     PCINT active;
      long reserved;
      long lastmove;
-     int planets[900];
+     PCINT planets[900];
      char alias[20];
      char userid[30];
      long playerid;
-     int port;
-     int daysheld;
-     int target;
-     int galx;
-     int galy;
-     int oldx;
-     int oldy;
-     int destx;
-     int desty;
-     int setx;
-     int sety;
-     int x;
-     int y;
-     int lastx;
-     int lasty;
-     int sector;
-     int lastsect;
+     PCINT port;
+     PCINT daysheld;
+     PCINT target;
+     PCINT galx;
+     PCINT galy;
+     PCINT oldx;
+     PCINT oldy;
+     PCINT destx;
+     PCINT desty;
+     PCINT setx;
+     PCINT sety;
+     PCINT x;
+     PCINT y;
+     PCINT lastx;
+     PCINT lasty;
+     PCINT sector;
+     PCINT lastsect;
      char visible;
      char docked;
      char moved;
      char redraw;
      char newplan;
-     int fuel;
+     PCINT fuel;
      long men;
      long credits;
      long shields;
-     int weapon;
-     int power;
-     int deaths;
+     PCINT weapon;
+     PCINT power;
+     PCINT deaths;
      char defended;
      char destroyed;
      long deathtime;
@@ -239,15 +253,15 @@ struct score {
 };
 
 struct trade {
-     int sector;
-     int planet;
+     PCINT sector;
+     PCINT planet;
      char name[17];
      long cost;
      long profit;
-     int item;
-     int days;
-     int shipno;
-     int port;
+     PCINT item;
+     PCINT days;
+     PCINT shipno;
+     PCINT port;
 };
 
 struct cmdline {
@@ -261,16 +275,16 @@ struct player {
      char userid[30];
      long joined;
      long playerid;
-     int shipno;
+     PCINT shipno;
      char alias[20];
-     int race;
+     PCINT race;
      char spare;
      char rank;
-     int games;
-     int won;
-     int lost;
-     int taken;
-     int given;
+     PCINT games;
+     PCINT won;
+     PCINT lost;
+     PCINT taken;
+     PCINT given;
      long total;
      long fueltime;
      long owed[4];
@@ -286,16 +300,16 @@ struct vda {
      char userid[30];
      long joined;
      long playerid;
-     int shipno;
+     PCINT shipno;
      char alias[20];
-     int race;
+     PCINT race;
      char spare;
      char rank;
-     int games;
-     int won;
-     int lost;
-     int taken;
-     int given;
+     PCINT games;
+     PCINT won;
+     PCINT lost;
+     PCINT taken;
+     PCINT given;
      long total;
      long fueltime;
      long owed[4];
@@ -365,22 +379,32 @@ struct map {
 
 struct winner {
      char name[20];
-     int date;
+     PCINT date;
 };
 
 struct news {
      long time;
      long playerid;
-     int ntime;
-     int date;
+     PCINT ntime;
+     PCINT date;
      char text[120];
 };
+#ifdef GCWINNT
+#pragma option -a.
+#endif
 
 extern char demomode;
+#ifdef GCWINNT
+extern DFAFILE *plrbtv;
+extern DFAFILE *shpbtv;
+extern DFAFILE *newsbtv;
+extern HMCVFILE pcmsg;
+#else
 extern struct btvblk *plrbtv;
 extern struct btvblk *shpbtv;
 extern struct btvblk *newsbtv;
 extern FILE *pcmsg;
+#endif
 extern char *pcprod;
 extern char *pcvers;
 extern int pcstate;
@@ -517,7 +541,7 @@ void odachelp(int key,int listmsg,int textmsg,int last);
 void listinvasions(void);
 void foodreport(void);
 void newship(void);
-void findship(int *x,int *y);
+void findship(PCINT *x,PCINT *y);
 void findsector(int *x,int *y,int sectno);
 void drawship(void);
 void drawsun(int x,int y);

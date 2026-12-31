@@ -274,12 +274,16 @@ char shownews(long playerid,int dir)
 /* the time in ticks of btuhrt() */
 long ticks()
 {
+#ifdef GCWINNT
+     return(hrtval());
+#else
      long now;
 
      dsairp();
      now=btuhrt;
      enairp();
      return(now);
+#endif
 }
 
 /* copy a file */
